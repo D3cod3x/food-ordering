@@ -24,8 +24,12 @@ public class RestaurantController {
     }
 
     @GetMapping("/page")
-    public ResponseEntity<Page<RestaurantDTO>> getAllRestaurantsPaged(Pageable pageable) {
-        return ResponseEntity.ok(restaurantService.getAllRestaurants(pageable));
+    public ResponseEntity<Page<RestaurantDTO>> getAllRestaurantsPaged(
+            @RequestParam(required = false) String cuisineType,
+            @RequestParam(required = false) Double minRating,
+            @RequestParam(required = false) String search,
+            Pageable pageable) {
+        return ResponseEntity.ok(restaurantService.getAllRestaurants(cuisineType, minRating, search, pageable));
     }
 
     @GetMapping("/{id}")

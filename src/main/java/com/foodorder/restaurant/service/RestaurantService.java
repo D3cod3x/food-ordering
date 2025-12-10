@@ -9,6 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.foodorder.restaurant.specification.RestaurantSpecification;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 
@@ -24,8 +26,28 @@ public class RestaurantService {
         return restaurantMapper.toDTOList(restaurantRepository.findAll());
     }
 
-    public Page<RestaurantDTO> getAllRestaurants(Pageable pageable) {
-        return restaurantRepository.findAll(pageable)
+    public Page<RestaurantDTO> getAllRestaurants(
+            String cuisineType,
+            Double minRating,
+            String search,
+            Pageable pageable) {
+
+        Specification<Restaurant> spec = (root, query, criteriaBuilder) ->
+                criteriaBuilder.conjunction();
+
+        if (cuisineType != null && !cuisineType.isEmpty()) {
+            spec = spec.and(RestaurantSpecification.hasCuisineType(cuisineType));
+        }
+
+        if (minRating != null) {
+            spec = spec.and(RestaurantSpecification.hasMinRating(minRating));
+        }
+
+        if (search != null && !search.isEmpty()) {
+            spec = spec.and(RestaurantSpecification.searchByName(search));
+        }
+
+        return restaurantRepository.findAll(spec, pageable)
                 .map(restaurantMapper::toDTO);
     }
 

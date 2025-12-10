@@ -16,6 +16,9 @@ export class ManageOrdersComponent implements OnInit {
   filteredOrders: Order[] = [];
   isLoading = false;
   selectedStatus = '';
+  showStatusModal = false;
+  selectedOrder: Order | null = null;
+  newStatus = '';
 
   statusOptions = [
     { value: '', label: 'Wszystkie' },
@@ -62,17 +65,23 @@ export class ManageOrdersComponent implements OnInit {
     this.applyFilter();
   }
 
-  changeOrderStatus(orderId: number, currentStatus: string): void {
-    const newStatus = prompt(
-      `Zmień status zamówienia:\n\nDostępne statusy:\n- PENDING\n- CONFIRMED\n- PREPARING\n- OUT_FOR_DELIVERY\n- DELIVERED\n- CANCELLED\n\nAktualny status: ${currentStatus}\n\nWpisz nowy status:`,
-      currentStatus
-    );
+  changeOrderStatus(order: Order): void {
+    this.selectedOrder = order;
+    this.newStatus = order.status;
+    this.showStatusModal = true;
+  }
 
-    if (newStatus && newStatus !== currentStatus) {
-      this.adminService.updateOrderStatus(orderId, newStatus).subscribe({
+  closeStatusModal(): void {
+    this.showStatusModal = false;
+    this.selectedOrder = null;
+  }
+
+  confirmStatusChange(): void {
+    if (this.selectedOrder && this.newStatus) {
+      this.adminService.updateOrderStatus(this.selectedOrder.id, this.newStatus).subscribe({
         next: () => {
-          alert('Status zamówienia zaktualizowany!');
           this.loadOrders();
+          this.closeStatusModal();
         },
         error: (error) => {
           console.error('Error updating order status', error);

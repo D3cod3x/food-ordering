@@ -20,6 +20,10 @@ export class CartComponent implements OnInit {
   deliveryAddress = '';
   isSubmitting = false;
   errorMessage = '';
+  showConfirmModal = false;
+  itemToRemove: number | null = null;
+  showSuccessToast = false;
+  successMessage = '';
 
   constructor(
     private cartService: CartService,
@@ -43,15 +47,36 @@ export class CartComponent implements OnInit {
   }
 
   removeItem(menuItemId: number): void {
-    if (confirm('Czy na pewno chcesz usunąć ten produkt z koszyka?')) {
-      this.cartService.removeFromCart(menuItemId);
+    this.itemToRemove = menuItemId;
+    this.showConfirmModal = true;
+  }
+
+  confirmRemove(): void {
+    if (this.itemToRemove !== null) {
+      this.cartService.removeFromCart(this.itemToRemove);
+      this.showConfirmModal = false;
+      this.itemToRemove = null;
     }
   }
 
+  cancelRemove(): void {
+    this.showConfirmModal = false;
+    this.itemToRemove = null;
+  }
+
+  showClearModal = false;
+
   clearCart(): void {
-    if (confirm('Czy na pewno chcesz wyczyścić cały koszyk?')) {
-      this.cartService.clearCart();
-    }
+    this.showClearModal = true;
+  }
+
+  confirmClear(): void {
+    this.cartService.clearCart();
+    this.showClearModal = false;
+  }
+
+  cancelClear(): void {
+    this.showClearModal = false;
   }
 
   placeOrder(): void {
@@ -98,9 +123,14 @@ export class CartComponent implements OnInit {
         // Złóż zamówienie
         this.orderService.createOrder(orderRequest).subscribe({
           next: (order) => {
-            alert(`Zamówienie ${order.orderNumber} zostało złożone!`);
+            this.successMessage = `Zamówienie ${order.orderNumber} zostało złożone!`;
+            this.showSuccessToast = true;
             this.cartService.clearCart();
-            this.router.navigate(['/orders']);
+
+            setTimeout(() => {
+              this.showSuccessToast = false;
+              this.router.navigate(['/orders']);
+            }, 2000);
           },
           error: (error) => {
             console.error('Error creating order', error);

@@ -10,6 +10,7 @@ import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.mode
 export class AuthService {
   private apiUrl = 'http://localhost:9090/api/auth';
   private tokenKey = 'auth_token';
+  private userKey = 'auth_user';
   private userSubject = new BehaviorSubject<AuthResponse | null>(this.getUserFromStorage());
 
   public user$ = this.userSubject.asObservable();
@@ -30,6 +31,7 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.userKey);
     this.userSubject.next(null);
   }
 
@@ -51,7 +53,6 @@ export class AuthService {
       return of(null);
     }
 
-    // Pobierz customer po email
     return this.http.get<any>(`http://localhost:9090/api/customers/email/${user.email}`).pipe(
       map(customer => customer?.id || null),
       catchError(() => of(null))
@@ -60,15 +61,19 @@ export class AuthService {
 
   private handleAuthSuccess(response: AuthResponse): void {
     localStorage.setItem(this.tokenKey, response.token);
+    localStorage.setItem(this.userKey, JSON.stringify(response));
     this.userSubject.next(response);
   }
 
   private getUserFromStorage(): AuthResponse | null {
-    const token = this.getToken();
-    if (!token) return null;
-
-    // W prawdziwej aplikacji dekodowalibyśmy JWT token
-    // Na potrzeby demo zwracamy null - user zostanie załadowany przy logowaniu
+    const userJson = localStorage.getItem(this.userKey);
+    if (userJson) {
+      try {
+        return JSON.parse(userJson);
+      } catch {
+        return null;
+      }
+    }
     return null;
   }
 }

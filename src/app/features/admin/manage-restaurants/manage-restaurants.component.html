@@ -1,0 +1,143 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-4xl font-bold text-gray-800">🏪 Zarządzaj Restauracjami</h1>
+    <button
+      (click)="openCreateForm()"
+      class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition font-medium"
+    >
+      ➕ Dodaj Restaurację
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="text-center py-12">
+    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+  </div>
+
+  <!-- Restaurants Table -->
+  <div *ngIf="!isLoading" class="bg-white rounded-lg shadow-md overflow-hidden">
+    <table class="min-w-full">
+      <thead class="bg-gray-100">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nazwa</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Typ kuchni</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ocena</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Akcje</th>
+      </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200">
+      <tr *ngFor="let restaurant of restaurants" class="hover:bg-gray-50">
+        <td class="px-6 py-4">{{ restaurant.id }}</td>
+        <td class="px-6 py-4 font-medium">{{ restaurant.name }}</td>
+        <td class="px-6 py-4">{{ restaurant.cuisineType }}</td>
+        <td class="px-6 py-4">⭐ {{ restaurant.rating }}</td>
+        <td class="px-6 py-4 space-x-2">
+          <button
+            (click)="openEditForm(restaurant)"
+            class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition text-sm"
+          >
+            Edytuj
+          </button>
+          <button
+            (click)="deleteRestaurant(restaurant.id, restaurant.name)"
+            class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition text-sm"
+          >
+            Usuń
+          </button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Form Modal -->
+  <div *ngIf="showForm"
+       class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-8 max-w-2xl w-full mx-4 max-h-screen overflow-y-auto">
+      <h2 class="text-2xl font-bold mb-6">
+        {{ isEditing ? 'Edytuj Restaurację' : 'Dodaj Restaurację' }}
+      </h2>
+
+      <form (ngSubmit)="saveRestaurant()" #restaurantForm="ngForm">
+        <!-- Name -->
+        <div class="mb-4">
+          <label class="block text-gray-700 font-medium mb-2">Nazwa *</label>
+          <input
+            type="text"
+            [(ngModel)]="formData.name"
+            name="name"
+            required
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+          <label class="block text-gray-700 font-medium mb-2">Opis</label>
+          <textarea
+            [(ngModel)]="formData.description"
+            name="description"
+            rows="3"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <!-- Cuisine Type -->
+        <div class="mb-4">
+          <label class="block text-gray-700 font-medium mb-2">Typ kuchni *</label>
+          <input
+            type="text"
+            [(ngModel)]="formData.cuisineType"
+            name="cuisineType"
+            required
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <!-- Rating -->
+        <div class="mb-4">
+          <label class="block text-gray-700 font-medium mb-2">Ocena (0-5)</label>
+          <input
+            type="number"
+            [(ngModel)]="formData.rating"
+            name="rating"
+            min="0"
+            max="5"
+            step="0.1"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <!-- Image URL -->
+        <div class="mb-6">
+          <label class="block text-gray-700 font-medium mb-2">URL zdjęcia</label>
+          <input
+            type="text"
+            [(ngModel)]="formData.imageUrl"
+            name="imageUrl"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex space-x-4">
+          <button
+            type="submit"
+            [disabled]="!restaurantForm.valid"
+            class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition disabled:bg-gray-400"
+          >
+            {{ isEditing ? 'Zapisz zmiany' : 'Utwórz' }}
+          </button>
+          <button
+            type="button"
+            (click)="closeForm()"
+            class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition"
+          >
+            Anuluj
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

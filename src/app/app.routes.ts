@@ -5,7 +5,11 @@ import { RestaurantListComponent } from './features/restaurants/restaurant-list/
 import { RestaurantDetailsComponent } from './features/restaurants/restaurant-details/restaurant-details.component';
 import { CartComponent } from './features/orders/cart/cart.component';
 import { OrderListComponent } from './features/orders/order-list/order-list.component';
+import { DashboardComponent } from './features/admin/dashboard/dashboard.component';
+import { ManageRestaurantsComponent } from './features/admin/manage-restaurants/manage-restaurants.component';
+import { ManageOrdersComponent } from './features/admin/manage-orders/manage-orders.component';
 import { authGuard } from './core/guards/auth.guard';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/restaurants', pathMatch: 'full' },
@@ -30,6 +34,21 @@ export const routes: Routes = [
     path: 'orders',
     component: OrderListComponent,
     canActivate: [authGuard]
+  },
+  {
+    path: 'admin',
+    component: DashboardComponent,
+    canActivate: [authGuard, adminGuard]
+  },
+  {
+    path: 'admin/restaurants',
+    component: ManageRestaurantsComponent,
+    canActivate: [authGuard, adminGuard]
+  },
+  {
+    path: 'admin/orders',
+    component: ManageOrdersComponent,
+    canActivate: [authGuard, adminGuard]
   },
   { path: '**', redirectTo: '/restaurants' }
 ];

@@ -1,0 +1,140 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-4xl font-bold text-gray-800 mb-8">🛒 Koszyk</h1>
+
+  <!-- Empty Cart -->
+  <div *ngIf="cartItems.length === 0" class="text-center py-12 bg-white rounded-lg shadow-md">
+    <div class="text-6xl mb-4">🛒</div>
+    <h3 class="text-2xl font-bold text-gray-800 mb-2">Koszyk jest pusty</h3>
+    <p class="text-gray-600 mb-4">Dodaj produkty z menu restauracji.</p>
+    <a
+      routerLink="/restaurants"
+      class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-medium"
+    >
+      Przeglądaj restauracje
+    </a>
+  </div>
+
+  <!-- Cart Items -->
+  <div *ngIf="cartItems.length > 0" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Items List -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-lg shadow-md p-6 mb-4">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-800">Produkty ({{ cartItems.length }})</h2>
+          <button
+            (click)="clearCart()"
+            class="text-red-600 hover:text-red-800 font-medium"
+          >
+            Wyczyść koszyk
+          </button>
+        </div>
+
+        <div *ngFor="let item of cartItems" class="flex items-center border-b pb-4 mb-4 last:border-b-0 last:mb-0">
+          <!-- Image -->
+          <div class="w-24 h-24 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg flex-shrink-0 mr-4">
+            <img
+              *ngIf="item.menuItem.imageUrl"
+              [src]="item.menuItem.imageUrl"
+              [alt]="item.menuItem.name"
+              class="w-full h-full object-cover rounded-lg"
+            />
+            <div *ngIf="!item.menuItem.imageUrl"
+                 class="flex items-center justify-center h-full text-white text-4xl">
+              🍴
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="flex-grow">
+            <h3 class="text-lg font-bold text-gray-800">{{ item.menuItem.name }}</h3>
+            <p class="text-gray-600 text-sm">{{ item.menuItem.restaurantName }}</p>
+            <p class="text-green-600 font-bold mt-1">{{ item.menuItem.price }} zł</p>
+          </div>
+
+          <!-- Quantity -->
+          <div class="flex items-center space-x-3 mx-4">
+            <button
+              (click)="updateQuantity(item.menuItem.id, item.quantity - 1)"
+              class="bg-gray-200 hover:bg-gray-300 w-8 h-8 rounded flex items-center justify-center"
+            >
+              -
+            </button>
+            <span class="font-bold text-lg">{{ item.quantity }}</span>
+            <button
+              (click)="updateQuantity(item.menuItem.id, item.quantity + 1)"
+              class="bg-gray-200 hover:bg-gray-300 w-8 h-8 rounded flex items-center justify-center"
+            >
+              +
+            </button>
+          </div>
+
+          <!-- Subtotal -->
+          <div class="text-right mx-4">
+            <p class="text-lg font-bold text-gray-800">
+              {{ item.menuItem.price * item.quantity | number:'1.2-2' }} zł
+            </p>
+          </div>
+
+          <!-- Remove -->
+          <button
+            (click)="removeItem(item.menuItem.id)"
+            class="text-red-600 hover:text-red-800 ml-4"
+          >
+            ❌
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="lg:col-span-1">
+      <div class="bg-white rounded-lg shadow-md p-6 sticky top-4">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Podsumowanie</h2>
+
+        <!-- Delivery Address -->
+        <div class="mb-6">
+          <label class="block text-gray-700 font-medium mb-2">
+            Adres dostawy *
+          </label>
+          <textarea
+            [(ngModel)]="deliveryAddress"
+            rows="3"
+            placeholder="ul. Przykładowa 1, 00-001 Warszawa"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <!-- Price Summary -->
+        <div class="border-t pt-4 mb-6">
+          <div class="flex justify-between mb-2">
+            <span class="text-gray-600">Produkty:</span>
+            <span class="font-bold">{{ getTotalPrice() | number:'1.2-2' }} zł</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="text-gray-600">Dostawa:</span>
+            <span class="font-bold">5.00 zł</span>
+          </div>
+          <div class="flex justify-between text-xl font-bold border-t pt-2 mt-2">
+            <span>Razem:</span>
+            <span class="text-green-600">{{ getTotalPrice() + 5 | number:'1.2-2' }} zł</span>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage" class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded text-sm">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Place Order Button -->
+        <button
+          (click)="placeOrder()"
+          [disabled]="isSubmitting || !deliveryAddress"
+          class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-bold disabled:bg-gray-400 disabled:cursor-not-allowed"
+        >
+          <span *ngIf="!isSubmitting">Złóż zamówienie</span>
+          <span *ngIf="isSubmitting">Składanie zamówienia...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -11,11 +11,13 @@ import com.foodorder.order.model.Order;
 import com.foodorder.order.model.OrderItem;
 import com.foodorder.order.model.OrderStatus;
 import com.foodorder.order.repository.OrderRepository;
+import com.foodorder.order.specification.OrderSpecification;
 import com.foodorder.restaurant.model.Restaurant;
 import com.foodorder.restaurant.repository.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,8 +42,39 @@ public class OrderService {
         return orderMapper.toDTOList(orderRepository.findAll());
     }
 
-    public Page<OrderDTO> getAllOrders(Pageable pageable) {
-        return orderRepository.findAll(pageable)
+    public Page<OrderDTO> getAllOrders(
+            OrderStatus status,
+            Long customerId,
+            Long restaurantId,
+            LocalDateTime dateFrom,
+            LocalDateTime dateTo,
+            String search,
+            Pageable pageable) {
+
+        Specification<Order> spec = (root, query, criteriaBuilder) ->
+                criteriaBuilder.conjunction();
+
+        if (status != null) {
+            spec = spec.and(OrderSpecification.hasStatus(status));
+        }
+
+        if (customerId != null) {
+            spec = spec.and(OrderSpecification.belongsToCustomer(customerId));
+        }
+
+        if (restaurantId != null) {
+            spec = spec.and(OrderSpecification.belongsToRestaurant(restaurantId));
+        }
+
+        if (dateFrom != null || dateTo != null) {
+            spec = spec.and(OrderSpecification.hasOrderDateBetween(dateFrom, dateTo));
+        }
+
+        if (search != null && !search.isEmpty()) {
+            spec = spec.and(OrderSpecification.searchByOrderNumber(search));
+        }
+
+        return orderRepository.findAll(spec, pageable)
                 .map(orderMapper::toDTO);
     }
 

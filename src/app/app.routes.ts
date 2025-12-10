@@ -10,6 +10,7 @@ import { ManageRestaurantsComponent } from './features/admin/manage-restaurants/
 import { ManageOrdersComponent } from './features/admin/manage-orders/manage-orders.component';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { ManageMenuItemsComponent } from './features/admin/manage-menu-items/manage-menu-items.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/restaurants', pathMatch: 'full' },
@@ -48,6 +49,11 @@ export const routes: Routes = [
   {
     path: 'admin/orders',
     component: ManageOrdersComponent,
+    canActivate: [authGuard, adminGuard]
+  },
+  {
+    path: 'admin/menu-items',
+    component: ManageMenuItemsComponent,
     canActivate: [authGuard, adminGuard]
   },
   { path: '**', redirectTo: '/restaurants' }

@@ -165,7 +165,10 @@ export class ManageMenuItemsComponent implements OnInit {
         }
       });
     } else {
-      this.adminService.createMenuItem(this.formData).subscribe({
+      // CREATE - tworzymy nowy obiekt bez ID i restaurantName
+      const { id, restaurantName, ...menuItemData } = this.formData;
+
+      this.adminService.createMenuItem(menuItemData as MenuItem).subscribe({
         next: () => {
           this.loadMenuItems();
           this.closeForm();

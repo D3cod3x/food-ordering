@@ -75,9 +75,9 @@ export class ManageRestaurantsComponent implements OnInit {
 
   saveRestaurant(): void {
     if (this.isEditing) {
+      // EDIT - wysyłamy z ID
       this.adminService.updateRestaurant(this.formData.id, this.formData).subscribe({
         next: () => {
-          alert('Restauracja zaktualizowana!');
           this.loadRestaurants();
           this.closeForm();
         },
@@ -87,9 +87,11 @@ export class ManageRestaurantsComponent implements OnInit {
         }
       });
     } else {
-      this.adminService.createRestaurant(this.formData).subscribe({
+      // CREATE - tworzymy nowy obiekt bez ID
+      const { id, ...restaurantData } = this.formData;
+
+      this.adminService.createRestaurant(restaurantData as Restaurant).subscribe({
         next: () => {
-          alert('Restauracja utworzona!');
           this.loadRestaurants();
           this.closeForm();
         },

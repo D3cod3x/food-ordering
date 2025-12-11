@@ -19,29 +19,37 @@ export class RestaurantService {
 
   constructor(private http: HttpClient) {}
 
+  // ===== RESTAURANTS =====
+
   getAllRestaurants(): Observable<Restaurant[]> {
     return this.http.get<Restaurant[]>(`${this.apiUrl}/restaurants`);
   }
 
-  searchRestaurants(search?: string, cuisineType?: string, minRating?: number): Observable<Restaurant[]> {
-    let params = new HttpParams();
+  getRestaurantsPage(
+    page: number = 0,
+    size: number = 20,
+    cuisineType?: string,
+    minRating?: number,
+    search?: string,
+    sort?: string
+  ): Observable<Page<Restaurant>> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
 
-    if (search) {
-      params = params.set('search', search);
-    }
-    if (cuisineType) {
-      params = params.set('cuisineType', cuisineType);
-    }
-    if (minRating) {
-      params = params.set('minRating', minRating.toString());
-    }
+    if (cuisineType) params = params.set('cuisineType', cuisineType);
+    if (minRating) params = params.set('minRating', minRating.toString());
+    if (search) params = params.set('search', search);
+    if (sort) params = params.set('sort', sort);
 
-    return this.http.get<Restaurant[]>(`${this.apiUrl}/restaurants`, { params });
+    return this.http.get<Page<Restaurant>>(`${this.apiUrl}/restaurants/page`, { params });
   }
 
   getRestaurantById(id: number): Observable<Restaurant> {
     return this.http.get<Restaurant>(`${this.apiUrl}/restaurants/${id}`);
   }
+
+  // ===== MENU ITEMS =====
 
   getRestaurantMenu(restaurantId: number): Observable<MenuItem[]> {
     return this.http.get<MenuItem[]>(`${this.apiUrl}/menu-items/restaurant/${restaurantId}`);

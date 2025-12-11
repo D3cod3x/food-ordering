@@ -74,7 +74,7 @@
   <!-- Results Count -->
   <div *ngIf="!isLoading" class="mb-4">
     <p class="text-gray-600">
-      Znaleziono: <strong>{{ filteredRestaurants.length }}</strong> restauracji
+      Znaleziono: <strong>{{ totalElements }}</strong> restauracji (strona {{ currentPage + 1 }} z {{ totalPages }})
     </p>
   </div>
 
@@ -140,5 +140,39 @@
     >
       Wyczyść filtry
     </button>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="!isLoading && totalPages > 1" class="bg-white rounded-lg shadow-md p-6 mt-8">
+    <div class="flex justify-between items-center">
+      <button
+        (click)="previousPage()"
+        [disabled]="currentPage === 0"
+        class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed"
+      >
+        ← Poprzednia
+      </button>
+
+      <div class="flex space-x-2">
+        <button
+          *ngFor="let pageNum of getPageNumbers()"
+          (click)="goToPage(pageNum)"
+          [class.bg-blue-600]="pageNum === currentPage"
+          [class.bg-gray-200]="pageNum !== currentPage"
+          [class.text-white]="pageNum === currentPage"
+          class="px-4 py-2 rounded hover:bg-blue-500 hover:text-white transition"
+        >
+          {{ pageNum + 1 }}
+        </button>
+      </div>
+
+      <button
+        (click)="nextPage()"
+        [disabled]="currentPage === totalPages - 1"
+        class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed"
+      >
+        Następna →
+      </button>
+    </div>
   </div>
 </div>

@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RestaurantService } from '../../../core/services/restaurant.service';
+import { RouterLink } from '@angular/router';
+import { RestaurantService, Page } from '../../../core/services/restaurant.service';
 import { Restaurant } from '../../../core/models/restaurant.model';
-import {RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-restaurant-list',
@@ -22,6 +22,14 @@ export class RestaurantListComponent implements OnInit {
   selectedCuisine = '';
   minRating = 0;
 
+  // Pagination & Sorting
+  currentPage = 0;
+  pageSize = 9;
+  totalElements = 0;
+  totalPages = 0;
+  sortBy = 'name';
+  sortOrder = 'asc';
+
   cuisineTypes = ['Włoska', 'Japońska', 'Amerykańska', 'Chińska', 'Meksykańska'];
 
   constructor(private restaurantService: RestaurantService) {}
@@ -32,10 +40,21 @@ export class RestaurantListComponent implements OnInit {
 
   loadRestaurants(): void {
     this.isLoading = true;
-    this.restaurantService.getAllRestaurants().subscribe({
-      next: (data) => {
-        this.restaurants = data;
-        this.applyFilters();
+    const sort = `${this.sortBy},${this.sortOrder}`;
+
+    this.restaurantService.getRestaurantsPage(
+      this.currentPage,
+      this.pageSize,
+      this.selectedCuisine || undefined,
+      this.minRating || undefined,
+      this.searchTerm || undefined,
+      sort
+    ).subscribe({
+      next: (page) => {
+        this.restaurants = page.content;
+        this.filteredRestaurants = page.content;
+        this.totalElements = page.totalElements;
+        this.totalPages = page.totalPages;
         this.isLoading = false;
       },
       error: (error) => {
@@ -45,37 +64,49 @@ export class RestaurantListComponent implements OnInit {
     });
   }
 
-  applyFilters(): void {
-    this.filteredRestaurants = this.restaurants.filter(restaurant => {
-      const matchesSearch = !this.searchTerm ||
-        restaurant.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        restaurant.description.toLowerCase().includes(this.searchTerm.toLowerCase());
-
-      const matchesCuisine = !this.selectedCuisine ||
-        restaurant.cuisineType === this.selectedCuisine;
-
-      const matchesRating = restaurant.rating >= this.minRating;
-
-      return matchesSearch && matchesCuisine && matchesRating;
-    });
-  }
-
   onSearchChange(): void {
-    this.applyFilters();
+    this.currentPage = 0;
+    this.loadRestaurants();
   }
 
   onCuisineChange(): void {
-    this.applyFilters();
+    this.currentPage = 0;
+    this.loadRestaurants();
   }
 
   onRatingChange(): void {
-    this.applyFilters();
+    this.currentPage = 0;
+    this.loadRestaurants();
   }
 
   clearFilters(): void {
     this.searchTerm = '';
     this.selectedCuisine = '';
     this.minRating = 0;
-    this.applyFilters();
+    this.currentPage = 0;
+    this.loadRestaurants();
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages - 1) {
+      this.currentPage++;
+      this.loadRestaurants();
+    }
+  }
+
+  previousPage(): void {
+    if (this.currentPage > 0) {
+      this.currentPage--;
+      this.loadRestaurants();
+    }
+  }
+
+  goToPage(page: number): void {
+    this.currentPage = page;
+    this.loadRestaurants();
+  }
+
+  getPageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i);
   }
 }

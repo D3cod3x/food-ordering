@@ -170,9 +170,16 @@
             type="text"
             [(ngModel)]="formData.name"
             name="name"
+            #nameField="ngModel"
             required
+            minlength="3"
+            [class.border-red-500]="nameField.invalid && nameField.touched"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
+          <p *ngIf="nameField.invalid && nameField.touched" class="text-red-600 text-sm mt-1">
+            <span *ngIf="nameField.errors?.['required']">Nazwa jest wymagana</span>
+            <span *ngIf="nameField.errors?.['minlength']">Minimum 3 znaki</span>
+          </p>
         </div>
 
         <!-- Description -->
@@ -192,7 +199,9 @@
           <select
             [(ngModel)]="formData.restaurantId"
             name="restaurantId"
+            #restaurantField="ngModel"
             required
+            [class.border-red-500]="restaurantField.invalid && restaurantField.touched"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option [ngValue]="0">Wybierz restaurację</option>
@@ -200,6 +209,9 @@
               {{ restaurant.name }}
             </option>
           </select>
+          <p *ngIf="restaurantField.invalid && restaurantField.touched" class="text-red-600 text-sm mt-1">
+            Restauracja jest wymagana
+          </p>
         </div>
 
         <!-- Category -->
@@ -209,10 +221,17 @@
             type="text"
             [(ngModel)]="formData.category"
             name="category"
+            #categoryField="ngModel"
             required
+            minlength="3"
+            [class.border-red-500]="categoryField.invalid && categoryField.touched"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Pizza, Sushi, Burger..."
           />
+          <p *ngIf="categoryField.invalid && categoryField.touched" class="text-red-600 text-sm mt-1">
+            <span *ngIf="categoryField.errors?.['required']">Kategoria jest wymagana</span>
+            <span *ngIf="categoryField.errors?.['minlength']">Minimum 3 znaki</span>
+          </p>
         </div>
 
         <!-- Price -->
@@ -222,22 +241,35 @@
             type="number"
             [(ngModel)]="formData.price"
             name="price"
+            #priceField="ngModel"
             required
             min="0"
             step="0.01"
+            [class.border-red-500]="priceField.invalid && priceField.touched"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
+          <p *ngIf="priceField.invalid && priceField.touched" class="text-red-600 text-sm mt-1">
+            <span *ngIf="priceField.errors?.['required']">Cena jest wymagana</span>
+            <span *ngIf="priceField.errors?.['min']">Cena nie może być ujemna</span>
+          </p>
         </div>
 
         <!-- Image URL -->
         <div class="mb-4">
           <label class="block text-gray-700 font-medium mb-2">URL zdjęcia</label>
           <input
-            type="text"
+            type="url"
             [(ngModel)]="formData.imageUrl"
             name="imageUrl"
+            #imageField="ngModel"
+            pattern="https?://.+"
+            [class.border-red-500]="imageField.invalid && imageField.touched"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="https://example.com/image.jpg"
           />
+          <p *ngIf="imageField.invalid && imageField.touched" class="text-red-600 text-sm mt-1">
+            Podaj prawidłowy URL (http:// lub https://)
+          </p>
         </div>
 
         <!-- Available -->

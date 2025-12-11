@@ -1,4 +1,4 @@
-<div class="min-h-screen flex items-center justify-center bg-gray-100">
+<div class="min-h-screen flex items-center justify-center bg-gray-100 py-8">
   <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
     <h2 class="text-3xl font-bold text-center mb-6 text-gray-800">Logowanie</h2>
 
@@ -6,33 +6,47 @@
       <!-- Username -->
       <div class="mb-4">
         <label for="username" class="block text-gray-700 font-medium mb-2">
-          Nazwa użytkownika
+          Nazwa użytkownika *
         </label>
         <input
           type="text"
           id="username"
           name="username"
           [(ngModel)]="loginData.username"
+          #usernameField="ngModel"
           required
+          minlength="3"
+          [class.border-red-500]="usernameField.invalid && usernameField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="Wpisz nazwę użytkownika"
         />
+        <p *ngIf="usernameField.invalid && usernameField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="usernameField.errors?.['required']">Nazwa użytkownika jest wymagana</span>
+          <span *ngIf="usernameField.errors?.['minlength']">Minimum 3 znaki</span>
+        </p>
       </div>
 
       <!-- Password -->
       <div class="mb-6">
         <label for="password" class="block text-gray-700 font-medium mb-2">
-          Hasło
+          Hasło *
         </label>
         <input
           type="password"
           id="password"
           name="password"
           [(ngModel)]="loginData.password"
+          #passwordField="ngModel"
           required
+          minlength="6"
+          [class.border-red-500]="passwordField.invalid && passwordField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="Wpisz hasło"
         />
+        <p *ngIf="passwordField.invalid && passwordField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="passwordField.errors?.['required']">Hasło jest wymagane</span>
+          <span *ngIf="passwordField.errors?.['minlength']">Hasło musi mieć minimum 6 znaków</span>
+        </p>
       </div>
 
       <!-- Error Message -->

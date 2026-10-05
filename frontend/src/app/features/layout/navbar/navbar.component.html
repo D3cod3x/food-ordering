@@ -1,0 +1,60 @@
+<nav class="bg-blue-600 text-white shadow-lg">
+  <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+    <!-- Logo -->
+    <div class="text-2xl font-bold">
+      <a routerLink="/restaurants" class="hover:text-blue-200 transition">
+        🍕 Food Order
+      </a>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="flex items-center space-x-6">
+      <a
+        *ngIf="currentUser"
+        routerLink="/restaurants"
+        routerLinkActive="text-blue-200"
+        class="hover:text-blue-200 transition font-medium"
+      >
+        Restauracje
+      </a>
+
+      <a
+        *ngIf="currentUser"
+        routerLink="/orders"
+        routerLinkActive="text-blue-200"
+        class="hover:text-blue-200 transition font-medium"
+      >
+        Moje zamówienia
+      </a>
+
+      <!-- User Info -->
+      <div *ngIf="currentUser" class="flex items-center space-x-4">
+        <span class="text-sm">
+          Witaj, <strong>{{ currentUser.username }}</strong>
+        </span>
+        <button
+          (click)="logout()"
+          class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded transition"
+        >
+          Wyloguj
+        </button>
+      </div>
+
+      <!-- Login/Register (when not logged in) -->
+      <div *ngIf="!currentUser" class="flex space-x-4">
+        <a
+          routerLink="/login"
+          class="bg-white text-blue-600 px-4 py-2 rounded hover:bg-blue-50 transition font-medium"
+        >
+          Logowanie
+        </a>
+        <a
+          routerLink="/register"
+          class="bg-blue-700 px-4 py-2 rounded hover:bg-blue-800 transition font-medium"
+        >
+          Rejestracja
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

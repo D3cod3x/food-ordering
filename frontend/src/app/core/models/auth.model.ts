@@ -19,4 +19,5 @@ export interface AuthResponse {
   username: string;
   email: string;
   role: string;
+  customerId?: number;
 }

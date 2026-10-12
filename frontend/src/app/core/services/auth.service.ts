@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap, of } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { AuthResponse, LoginRequest, RegisterRequest } from '../models/auth.model';
 
 @Injectable({
@@ -42,6 +43,19 @@ export class AuthService {
 
   getCurrentUser(): AuthResponse | null {
     return this.userSubject.value;
+  }
+
+  getCustomerId(): Observable<number | null> {
+    const user = this.getCurrentUser();
+    if (!user || !user.email) {
+      return of(null);
+    }
+
+    // Pobierz customer po email
+    return this.http.get<any>(`http://localhost:9090/api/customers/email/${user.email}`).pipe(
+      map(customer => customer?.id || null),
+      catchError(() => of(null))
+    );
   }
 
   private handleAuthSuccess(response: AuthResponse): void {

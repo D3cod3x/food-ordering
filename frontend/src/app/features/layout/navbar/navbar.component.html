@@ -9,15 +9,18 @@
 
     <!-- Navigation Links -->
     <div class="flex items-center space-x-6">
+      <!-- Restaurants -->
       <a
         *ngIf="currentUser"
         routerLink="/restaurants"
         routerLinkActive="text-blue-200"
+        [routerLinkActiveOptions]="{exact: false}"
         class="hover:text-blue-200 transition font-medium"
       >
         Restauracje
       </a>
 
+      <!-- My Orders -->
       <a
         *ngIf="currentUser"
         routerLink="/orders"
@@ -25,6 +28,20 @@
         class="hover:text-blue-200 transition font-medium"
       >
         Moje zamówienia
+      </a>
+
+      <!-- Cart with Badge -->
+      <a
+        *ngIf="currentUser"
+        routerLink="/cart"
+        routerLinkActive="text-blue-200"
+        class="relative hover:text-blue-200 transition font-medium flex items-center"
+      >
+        <span class="text-2xl">🛒</span>
+        <span *ngIf="cartItemCount > 0"
+              class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
+          {{ cartItemCount }}
+        </span>
       </a>
 
       <!-- User Info -->

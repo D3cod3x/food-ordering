@@ -16,6 +16,8 @@ export class RestaurantDetailsComponent implements OnInit {
   restaurant: Restaurant | null = null;
   menuItems: MenuItem[] = [];
   isLoading = false;
+  showToast = false;
+  toastMessage = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -59,7 +61,12 @@ export class RestaurantDetailsComponent implements OnInit {
 
   addToCart(menuItem: MenuItem): void {
     this.cartService.addToCart(menuItem, 1);
-    alert(`${menuItem.name} dodano do koszyka!`);
+    this.toastMessage = `${menuItem.name} dodano do koszyka!`;
+    this.showToast = true;
+
+    setTimeout(() => {
+      this.showToast = false;
+    }, 3000);
   }
 
   goBack(): void {

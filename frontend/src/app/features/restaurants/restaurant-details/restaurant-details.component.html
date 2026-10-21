@@ -117,4 +117,11 @@
     <h3 class="text-2xl font-bold text-gray-800 mb-2">Brak pozycji w menu</h3>
     <p class="text-gray-600">Ta restauracja nie ma jeszcze dostępnych dań.</p>
   </div>
+
+  <!-- Toast Notification -->
+  <div *ngIf="showToast"
+       class="fixed bottom-8 right-8 bg-green-600 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center space-x-3 z-50 animate-slide-up">
+    <span class="text-2xl">✅</span>
+    <span class="font-medium">{{ toastMessage }}</span>
+  </div>
 </div>

@@ -55,7 +55,7 @@
               {{ getStatusText(order.status) }}
             </span>
             <button
-              (click)="changeOrderStatus(order.id, order.status)"
+              (click)="changeOrderStatus(order)"
               class="block w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm"
             >
               Zmień status
@@ -92,5 +92,45 @@
     <div class="text-6xl mb-4">📦</div>
     <h3 class="text-2xl font-bold text-gray-800 mb-2">Brak zamówień</h3>
     <p class="text-gray-600">Nie ma zamówień spełniających kryteria.</p>
+  </div>
+
+  <!-- Status Change Modal -->
+  <div *ngIf="showStatusModal"
+       class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+      <h2 class="text-2xl font-bold mb-4">Zmień status zamówienia</h2>
+
+      <p class="text-gray-600 mb-4">
+        Zamówienie: <strong>{{ selectedOrder?.orderNumber }}</strong>
+      </p>
+
+      <label class="block text-gray-700 font-medium mb-2">Nowy status:</label>
+      <select
+        [(ngModel)]="newStatus"
+        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-6"
+      >
+        <option value="PENDING">Oczekuje</option>
+        <option value="CONFIRMED">Potwierdzone</option>
+        <option value="PREPARING">Przygotowywane</option>
+        <option value="OUT_FOR_DELIVERY">W dostawie</option>
+        <option value="DELIVERED">Dostarczone</option>
+        <option value="CANCELLED">Anulowane</option>
+      </select>
+
+      <div class="flex space-x-4">
+        <button
+          (click)="confirmStatusChange()"
+          class="flex-1 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
+        >
+          Zapisz
+        </button>
+        <button
+          (click)="closeStatusModal()"
+          class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition"
+        >
+          Anuluj
+        </button>
+      </div>
+    </div>
   </div>
 </div>

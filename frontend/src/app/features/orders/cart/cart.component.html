@@ -137,4 +137,59 @@
       </div>
     </div>
   </div>
+
+  <!-- Remove Item Confirmation Modal -->
+  <div *ngIf="showConfirmModal"
+       class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+      <h2 class="text-2xl font-bold mb-4">Usuń produkt</h2>
+      <p class="text-gray-600 mb-6">Czy na pewno chcesz usunąć ten produkt z koszyka?</p>
+
+      <div class="flex space-x-4">
+        <button
+          (click)="confirmRemove()"
+          class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition"
+        >
+          Usuń
+        </button>
+        <button
+          (click)="cancelRemove()"
+          class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition"
+        >
+          Anuluj
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Cart Confirmation Modal -->
+  <div *ngIf="showClearModal"
+       class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+      <h2 class="text-2xl font-bold mb-4">Wyczyść koszyk</h2>
+      <p class="text-gray-600 mb-6">Czy na pewno chcesz usunąć wszystkie produkty z koszyka?</p>
+
+      <div class="flex space-x-4">
+        <button
+          (click)="confirmClear()"
+          class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition"
+        >
+          Wyczyść
+        </button>
+        <button
+          (click)="cancelClear()"
+          class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600 transition"
+        >
+          Anuluj
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Toast -->
+  <div *ngIf="showSuccessToast"
+       class="fixed bottom-8 right-8 bg-green-600 text-white px-6 py-4 rounded-lg shadow-2xl flex items-center space-x-3 z-50 animate-slide-up">
+    <span class="text-2xl">✅</span>
+    <span class="font-medium">{{ successMessage }}</span>
+  </div>
 </div>

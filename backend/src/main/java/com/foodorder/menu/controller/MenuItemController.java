@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -24,8 +25,16 @@ public class MenuItemController {
     }
 
     @GetMapping("/page")
-    public ResponseEntity<Page<MenuItemDTO>> getAllMenuItemsPaged(Pageable pageable) {
-        return ResponseEntity.ok(menuItemService.getAllMenuItems(pageable));
+    public ResponseEntity<Page<MenuItemDTO>> getAllMenuItemsPaged(
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) Boolean available,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) Long restaurantId,
+            @RequestParam(required = false) String search,
+            Pageable pageable) {
+        return ResponseEntity.ok(menuItemService.getAllMenuItems(
+                category, available, minPrice, maxPrice, restaurantId, search, pageable));
     }
 
     @GetMapping("/restaurant/{restaurantId}")

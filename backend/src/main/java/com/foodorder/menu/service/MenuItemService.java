@@ -11,6 +11,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.foodorder.menu.specification.MenuItemSpecification;
+import org.springframework.data.jpa.domain.Specification;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -27,8 +30,39 @@ public class MenuItemService {
         return menuItemMapper.toDTOList(menuItemRepository.findAll());
     }
 
-    public Page<MenuItemDTO> getAllMenuItems(Pageable pageable) {
-        return menuItemRepository.findAll(pageable)
+    public Page<MenuItemDTO> getAllMenuItems(
+            String category,
+            Boolean available,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Long restaurantId,
+            String search,
+            Pageable pageable) {
+
+        Specification<MenuItem> spec = (root, query, criteriaBuilder) ->
+                criteriaBuilder.conjunction();
+
+        if (category != null && !category.isEmpty()) {
+            spec = spec.and(MenuItemSpecification.hasCategory(category));
+        }
+
+        if (available != null) {
+            spec = spec.and(MenuItemSpecification.isAvailable(available));
+        }
+
+        if (minPrice != null || maxPrice != null) {
+            spec = spec.and(MenuItemSpecification.hasPriceBetween(minPrice, maxPrice));
+        }
+
+        if (restaurantId != null) {
+            spec = spec.and(MenuItemSpecification.belongsToRestaurant(restaurantId));
+        }
+
+        if (search != null && !search.isEmpty()) {
+            spec = spec.and(MenuItemSpecification.searchByName(search));
+        }
+
+        return menuItemRepository.findAll(spec, pageable)
                 .map(menuItemMapper::toDTO);
     }
 

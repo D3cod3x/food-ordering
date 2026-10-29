@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { AdminService } from '../../../core/services/admin.service';
 import { Order, OrderStatus } from '../../../core/models/order.model';
+import { Page } from '../../../core/services/restaurant.service';
 
 @Component({
   selector: 'app-manage-orders',
@@ -15,7 +17,28 @@ export class ManageOrdersComponent implements OnInit {
   orders: Order[] = [];
   filteredOrders: Order[] = [];
   isLoading = false;
+
+  // Data for dropdowns
+  customers: any[] = [];
+  restaurants: any[] = [];
+
+  // Filters - poprawione
   selectedStatus = '';
+  selectedCustomerId: number | null = null;
+  selectedRestaurantId: number | null = null;
+  dateFrom = '';
+  dateTo = '';
+  searchOrderNumber = '';
+
+  // Pagination & Sorting
+  currentPage = 0;
+  pageSize = 10;
+  totalElements = 0;
+  totalPages = 0;
+  sortBy = 'orderDate';
+  sortOrder = 'desc';
+
+  // Status modal
   showStatusModal = false;
   selectedOrder: Order | null = null;
   newStatus = '';
@@ -30,20 +53,66 @@ export class ManageOrdersComponent implements OnInit {
     { value: 'CANCELLED', label: 'Anulowane' }
   ];
 
-  constructor(private adminService: AdminService) {}
+  constructor(
+    private adminService: AdminService,
+    private http: HttpClient
+  ) {}
 
   ngOnInit(): void {
+    this.loadCustomers();
+    this.loadRestaurants();
     this.loadOrders();
+  }
+
+  loadCustomers(): void {
+    this.http.get<any[]>('http://localhost:9090/api/customers').subscribe({
+      next: (data) => {
+        this.customers = data;
+      },
+      error: (error) => console.error('Error loading customers', error)
+    });
+  }
+
+  loadRestaurants(): void {
+    this.http.get<any[]>('http://localhost:9090/api/restaurants').subscribe({
+      next: (data) => {
+        this.restaurants = data;
+      },
+      error: (error) => console.error('Error loading restaurants', error)
+    });
   }
 
   loadOrders(): void {
     this.isLoading = true;
-    this.adminService.getAllOrders().subscribe({
-      next: (data) => {
-        this.orders = data.sort((a, b) =>
-          new Date(b.orderDate).getTime() - new Date(a.orderDate).getTime()
-        );
-        this.applyFilter();
+    const sort = `${this.sortBy},${this.sortOrder}`;
+
+    let params = new HttpParams()
+      .set('page', this.currentPage.toString())
+      .set('size', this.pageSize.toString())
+      .set('sort', sort);
+
+    if (this.selectedStatus) params = params.set('status', this.selectedStatus);
+    if (this.selectedCustomerId) params = params.set('customerId', this.selectedCustomerId.toString());
+    if (this.selectedRestaurantId) params = params.set('restaurantId', this.selectedRestaurantId.toString());
+
+    // Konwersja dat do ISO format
+    if (this.dateFrom) {
+      const isoDateFrom = this.dateFrom + 'T00:00:00';
+      params = params.set('dateFrom', isoDateFrom);
+    }
+    if (this.dateTo) {
+      const isoDateTo = this.dateTo + 'T23:59:59';
+      params = params.set('dateTo', isoDateTo);
+    }
+
+    if (this.searchOrderNumber) params = params.set('search', this.searchOrderNumber);
+
+    this.http.get<Page<Order>>('http://localhost:9090/api/orders/page', { params }).subscribe({
+      next: (page) => {
+        this.orders = page.content;
+        this.filteredOrders = page.content;
+        this.totalElements = page.totalElements;
+        this.totalPages = page.totalPages;
         this.isLoading = false;
       },
       error: (error) => {
@@ -53,16 +122,54 @@ export class ManageOrdersComponent implements OnInit {
     });
   }
 
-  applyFilter(): void {
-    if (!this.selectedStatus) {
-      this.filteredOrders = this.orders;
+  onFilterChange(): void {
+    this.currentPage = 0;
+    this.loadOrders();
+  }
+
+  clearFilters(): void {
+    this.selectedStatus = '';
+    this.selectedCustomerId = null;
+    this.selectedRestaurantId = null;
+    this.dateFrom = '';
+    this.dateTo = '';
+    this.searchOrderNumber = '';
+    this.currentPage = 0;
+    this.loadOrders();
+  }
+
+  changeSort(field: string): void {
+    if (this.sortBy === field) {
+      this.sortOrder = this.sortOrder === 'asc' ? 'desc' : 'asc';
     } else {
-      this.filteredOrders = this.orders.filter(order => order.status === this.selectedStatus);
+      this.sortBy = field;
+      this.sortOrder = 'asc';
+    }
+    this.currentPage = 0;
+    this.loadOrders();
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages - 1) {
+      this.currentPage++;
+      this.loadOrders();
     }
   }
 
-  onStatusFilterChange(): void {
-    this.applyFilter();
+  previousPage(): void {
+    if (this.currentPage > 0) {
+      this.currentPage--;
+      this.loadOrders();
+    }
+  }
+
+  goToPage(page: number): void {
+    this.currentPage = page;
+    this.loadOrders();
+  }
+
+  getPageNumbers(): number[] {
+    return Array.from({ length: this.totalPages }, (_, i) => i);
   }
 
   changeOrderStatus(order: Order): void {

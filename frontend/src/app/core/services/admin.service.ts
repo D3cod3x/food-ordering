@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Restaurant } from '../models/restaurant.model';
+import { Restaurant, MenuItem } from '../models/restaurant.model';
 import { Order } from '../models/order.model';
-import { MenuItem } from '../models/restaurant.model';
+import { Page } from './restaurant.service';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +13,8 @@ export class AdminService {
 
   constructor(private http: HttpClient) {}
 
-  // Restaurants
+  // ===== RESTAURANTS =====
+
   createRestaurant(restaurant: Restaurant): Observable<Restaurant> {
     return this.http.post<Restaurant>(`${this.apiUrl}/restaurants`, restaurant);
   }
@@ -26,16 +27,8 @@ export class AdminService {
     return this.http.delete<void>(`${this.apiUrl}/restaurants/${id}`);
   }
 
-  // Orders
-  getAllOrders(): Observable<Order[]> {
-    return this.http.get<Order[]>(`${this.apiUrl}/orders`);
-  }
+  // ===== MENU ITEMS =====
 
-  updateOrderStatus(orderId: number, status: string): Observable<Order> {
-    return this.http.patch<Order>(`${this.apiUrl}/orders/${orderId}/status?status=${status}`, {});
-  }
-
-  // Menu Items
   getAllMenuItems(): Observable<MenuItem[]> {
     return this.http.get<MenuItem[]>(`${this.apiUrl}/menu-items`);
   }
@@ -54,5 +47,33 @@ export class AdminService {
 
   deleteMenuItem(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/menu-items/${id}`);
+  }
+
+  // ===== ORDERS =====
+
+  getAllOrders(): Observable<Order[]> {
+    return this.http.get<Order[]>(`${this.apiUrl}/orders`);
+  }
+
+  getOrdersPage(
+    page: number = 0,
+    size: number = 20,
+    status?: string,
+    customerId?: number,
+    sort?: string
+  ): Observable<Page<Order>> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    if (status) params = params.set('status', status);
+    if (customerId) params = params.set('customerId', customerId.toString());
+    if (sort) params = params.set('sort', sort);
+
+    return this.http.get<Page<Order>>(`${this.apiUrl}/orders/page`, { params });
+  }
+
+  updateOrderStatus(orderId: number, status: string): Observable<Order> {
+    return this.http.patch<Order>(`${this.apiUrl}/orders/${orderId}/status?status=${status}`, {});
   }
 }

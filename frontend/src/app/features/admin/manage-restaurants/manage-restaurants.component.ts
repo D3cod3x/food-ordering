@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { RestaurantService } from '../../../core/services/restaurant.service';
 import { AdminService } from '../../../core/services/admin.service';
 import { Restaurant } from '../../../core/models/restaurant.model';
@@ -18,6 +19,14 @@ export class ManageRestaurantsComponent implements OnInit {
   showForm = false;
   isEditing = false;
 
+  // Filters
+  searchTerm = '';
+  selectedCuisine = '';
+  minRating = 0;
+
+  // Dynamiczne cuisineTypes z backendu
+  cuisineTypes: string[] = [];
+
   formData: Restaurant = {
     id: 0,
     name: '',
@@ -29,18 +38,40 @@ export class ManageRestaurantsComponent implements OnInit {
 
   constructor(
     private restaurantService: RestaurantService,
-    private adminService: AdminService
+    private adminService: AdminService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
     this.loadRestaurants();
+    this.loadCuisineTypes();
+  }
+
+  loadCuisineTypes(): void {
+    // Pobierz unikalne typy kuchni z backendu
+    this.restaurantService.getAllRestaurants().subscribe({
+      next: (data) => {
+        // Wyciągnij unikalne cuisineTypes
+        this.cuisineTypes = [...new Set(data.map(r => r.cuisineType))].sort();
+      },
+      error: (error) => console.error('Error loading cuisine types', error)
+    });
   }
 
   loadRestaurants(): void {
     this.isLoading = true;
-    this.restaurantService.getAllRestaurants().subscribe({
-      next: (data) => {
-        this.restaurants = data;
+
+    // Używamy endpoint /page z SFWP
+    this.restaurantService.getRestaurantsPage(
+      0,  // page
+      100, // size (duży rozmiar żeby pobrać wszystkie)
+      this.selectedCuisine || undefined,
+      this.minRating || undefined,
+      this.searchTerm || undefined,
+      'name,asc' // sortowanie
+    ).subscribe({
+      next: (page) => {
+        this.restaurants = page.content;
         this.isLoading = false;
       },
       error: (error) => {
@@ -48,6 +79,17 @@ export class ManageRestaurantsComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  onFilterChange(): void {
+    this.loadRestaurants();
+  }
+
+  clearFilters(): void {
+    this.searchTerm = '';
+    this.selectedCuisine = '';
+    this.minRating = 0;
+    this.loadRestaurants();
   }
 
   openCreateForm(): void {
@@ -75,10 +117,10 @@ export class ManageRestaurantsComponent implements OnInit {
 
   saveRestaurant(): void {
     if (this.isEditing) {
-      // EDIT - wysyłamy z ID
       this.adminService.updateRestaurant(this.formData.id, this.formData).subscribe({
         next: () => {
           this.loadRestaurants();
+          this.loadCuisineTypes(); // Odśwież listę typów kuchni
           this.closeForm();
         },
         error: (error) => {
@@ -87,12 +129,12 @@ export class ManageRestaurantsComponent implements OnInit {
         }
       });
     } else {
-      // CREATE - tworzymy nowy obiekt bez ID
       const { id, ...restaurantData } = this.formData;
 
       this.adminService.createRestaurant(restaurantData as Restaurant).subscribe({
         next: () => {
           this.loadRestaurants();
+          this.loadCuisineTypes(); // Odśwież listę typów kuchni
           this.closeForm();
         },
         error: (error) => {
@@ -107,8 +149,8 @@ export class ManageRestaurantsComponent implements OnInit {
     if (confirm(`Czy na pewno chcesz usunąć restaurację "${name}"?`)) {
       this.adminService.deleteRestaurant(id).subscribe({
         next: () => {
-          alert('Restauracja usunięta!');
           this.loadRestaurants();
+          this.loadCuisineTypes(); // Odśwież listę typów kuchni
         },
         error: (error) => {
           console.error('Error deleting restaurant', error);

@@ -13,11 +13,17 @@
           id="username"
           name="username"
           [(ngModel)]="registerData.username"
+          #usernameField="ngModel"
           required
           minlength="3"
+          [class.border-red-500]="usernameField.invalid && usernameField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="min. 3 znaki"
         />
+        <p *ngIf="usernameField.invalid && usernameField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="usernameField.errors?.['required']">Nazwa użytkownika jest wymagana</span>
+          <span *ngIf="usernameField.errors?.['minlength']">Minimum 3 znaki</span>
+        </p>
       </div>
 
       <!-- Email -->
@@ -30,11 +36,17 @@
           id="email"
           name="email"
           [(ngModel)]="registerData.email"
+          #emailField="ngModel"
           required
           email
+          [class.border-red-500]="emailField.invalid && emailField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="twoj@email.com"
         />
+        <p *ngIf="emailField.invalid && emailField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="emailField.errors?.['required']">Email jest wymagany</span>
+          <span *ngIf="emailField.errors?.['email']">Podaj prawidłowy adres email</span>
+        </p>
       </div>
 
       <!-- Password -->
@@ -47,11 +59,17 @@
           id="password"
           name="password"
           [(ngModel)]="registerData.password"
+          #passwordField="ngModel"
           required
           minlength="6"
+          [class.border-red-500]="passwordField.invalid && passwordField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="min. 6 znaków"
         />
+        <p *ngIf="passwordField.invalid && passwordField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="passwordField.errors?.['required']">Hasło jest wymagane</span>
+          <span *ngIf="passwordField.errors?.['minlength']">Hasło musi mieć minimum 6 znaków</span>
+        </p>
       </div>
 
       <!-- First Name -->
@@ -64,9 +82,16 @@
           id="firstName"
           name="firstName"
           [(ngModel)]="registerData.firstName"
+          #firstNameField="ngModel"
           required
+          minlength="2"
+          [class.border-red-500]="firstNameField.invalid && firstNameField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
+        <p *ngIf="firstNameField.invalid && firstNameField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="firstNameField.errors?.['required']">Imię jest wymagane</span>
+          <span *ngIf="firstNameField.errors?.['minlength']">Minimum 2 znaki</span>
+        </p>
       </div>
 
       <!-- Last Name -->
@@ -79,9 +104,16 @@
           id="lastName"
           name="lastName"
           [(ngModel)]="registerData.lastName"
+          #lastNameField="ngModel"
           required
+          minlength="2"
+          [class.border-red-500]="lastNameField.invalid && lastNameField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
+        <p *ngIf="lastNameField.invalid && lastNameField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="lastNameField.errors?.['required']">Nazwisko jest wymagane</span>
+          <span *ngIf="lastNameField.errors?.['minlength']">Minimum 2 znaki</span>
+        </p>
       </div>
 
       <!-- Phone -->
@@ -94,11 +126,17 @@
           id="phone"
           name="phone"
           [(ngModel)]="registerData.phone"
+          #phoneField="ngModel"
           required
           pattern="[0-9]{9,15}"
+          [class.border-red-500]="phoneField.invalid && phoneField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="123456789"
         />
+        <p *ngIf="phoneField.invalid && phoneField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="phoneField.errors?.['required']">Telefon jest wymagany</span>
+          <span *ngIf="phoneField.errors?.['pattern']">Podaj prawidłowy numer (9-15 cyfr)</span>
+        </p>
       </div>
 
       <!-- Address -->
@@ -111,10 +149,17 @@
           id="address"
           name="address"
           [(ngModel)]="registerData.address"
+          #addressField="ngModel"
           required
+          minlength="5"
+          [class.border-red-500]="addressField.invalid && addressField.touched"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           placeholder="ul. Przykładowa 1, Warszawa"
         />
+        <p *ngIf="addressField.invalid && addressField.touched" class="text-red-600 text-sm mt-1">
+          <span *ngIf="addressField.errors?.['required']">Adres jest wymagany</span>
+          <span *ngIf="addressField.errors?.['minlength']">Minimum 5 znaków</span>
+        </p>
       </div>
 
       <!-- Error Message -->

@@ -98,10 +98,19 @@
           </label>
           <textarea
             [(ngModel)]="deliveryAddress"
+            name="deliveryAddress"
+            #addressField="ngModel"
             rows="3"
-            placeholder="ul. Przykładowa 1, 00-001 Warszawa"
+            required
+            minlength="10"
+            [class.border-red-500]="addressField.invalid && addressField.touched"
             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="ul. Przykładowa 1, 00-001 Warszawa"
           ></textarea>
+          <p *ngIf="addressField.invalid && addressField.touched" class="text-red-600 text-sm mt-1">
+            <span *ngIf="addressField.errors?.['required']">Adres dostawy jest wymagany</span>
+            <span *ngIf="addressField.errors?.['minlength']">Adres musi mieć minimum 10 znaków</span>
+          </p>
         </div>
 
         <!-- Price Summary -->

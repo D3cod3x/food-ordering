@@ -1,5 +1,6 @@
 package com.foodorder.customer.model;
 
+import com.foodorder.auth.model.User;
 import com.foodorder.order.model.Order;
 import jakarta.persistence.*;
 import lombok.*;
@@ -34,6 +35,10 @@ public class Customer {
 
     @Column(length = 500)
     private String address;
+
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
     @Builder.Default
